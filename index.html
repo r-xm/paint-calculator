@@ -1,15 +1,19 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ky">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Калькулятор покраски</title>
+<title>Боёо калькулятору</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;color:#1a1a1a;background:#f5f5f0;min-height:100vh}
 .container{max-width:680px;margin:0 auto;padding:16px}
-h1{font-size:20px;font-weight:600;margin-bottom:4px}
-.subtitle{font-size:13px;color:#888;margin-bottom:20px}
+.top-bar{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:12px}
+.top-bar-text h1{font-size:20px;font-weight:600;margin-bottom:3px}
+.top-bar-text p{font-size:13px;color:#888}
+.lang-toggle{display:flex;gap:4px;flex-shrink:0;margin-top:2px}
+.lang-btn{padding:5px 12px;border-radius:8px;border:1px solid #e0e0da;background:#fafaf8;cursor:pointer;font-size:13px;color:#888;font-family:inherit;white-space:nowrap}
+.lang-btn.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
 .section-title{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:7px;color:#1a1a1a}
 .card{background:#fff;border:1px solid #e8e8e4;border-radius:12px;padding:14px 16px;margin-bottom:12px}
 .row{display:grid;gap:10px;margin-bottom:10px}
@@ -35,7 +39,7 @@ input[type=number]:focus,input[type=text]:focus{border-color:#999;background:#ff
 .layer-btn.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
 .price-table{width:100%;border-collapse:collapse;margin-top:12px}
 .price-table th{font-size:12px;color:#888;font-weight:500;padding:0 0 8px;text-align:left}
-.price-table th:not(:first-child){text-align:left;padding-left:10px}
+.price-table th:not(:first-child){padding-left:10px}
 .price-table td{padding:5px 0;vertical-align:middle}
 .price-table td:not(:first-child){padding-left:10px}
 .layer-badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#555;white-space:nowrap}
@@ -51,69 +55,75 @@ input[type=number]:focus,input[type=text]:focus{border-color:#999;background:#ff
 .room-row-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .muted{color:#999;font-size:12px}
 .tag{font-size:11px;padding:2px 7px;border-radius:6px;background:#fff3cd;color:#856404;display:inline-block}
-.total-line{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;font-size:14px;gap:8px}
+.total-line{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:14px;gap:8px}
 .total-line.big{font-size:18px;font-weight:600;border-top:1px solid #e8e8e4;padding-top:12px;margin-top:6px}
-.total-line .layer-circle{width:20px;height:20px;border-radius:50%;background:#f0f0ec;border:1px solid #e0e0da;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#555;flex-shrink:0}
+.layer-circle{width:20px;height:20px;border-radius:50%;background:#f0f0ec;border:1px solid #e0e0da;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#555;flex-shrink:0}
 .total-line-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .empty-state{color:#aaa;font-size:14px;text-align:center;padding:16px 0}
-
 @media(max-width:480px){
   .row-3{grid-template-columns:1fr 1fr}
   .row-3 .field:last-child{grid-column:span 2}
-  .price-table{font-size:13px}
   .metric-value{font-size:18px}
 }
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>Калькулятор покраски</h1>
-  <p class="subtitle">Расчёт площади стен и потолков с учётом дверей и окон</p>
-
-  <div class="section-title">⚙️ Параметры дома</div>
-  <div class="card">
-    <div class="row row-3 row-last">
-      <div class="field"><label>Высота потолков (м)</label><input type="number" id="house-height" value="2.7" step="0.1" min="1" oninput="recalc()"></div>
-      <div class="field"><label>Размер двери (м²)</label><input type="number" id="door-size" value="1.8" step="0.1" min="0.5" oninput="recalc()"></div>
-      <div class="field"><label>Размер окна (м²)</label><input type="number" id="window-size" value="1.5" step="0.1" min="0.5" oninput="recalc()"></div>
+  <div class="top-bar">
+    <div class="top-bar-text">
+      <h1 data-t="title"></h1>
+      <p data-t="subtitle"></p>
+    </div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('ky')">Кыргызча</button>
+      <button class="lang-btn" onclick="setLang('ru')">Русский</button>
     </div>
   </div>
 
-  <div class="section-title">🏠 Комнаты</div>
+  <div class="section-title">⚙️ <span data-t="sec_params"></span></div>
+  <div class="card">
+    <div class="row row-3 row-last">
+      <div class="field"><label data-t="height_label"></label><input type="number" id="house-height" value="2.7" step="0.1" min="1" oninput="recalc()"></div>
+      <div class="field"><label data-t="door_label"></label><input type="number" id="door-size" value="1.8" step="0.1" min="0.5" oninput="recalc()"></div>
+      <div class="field"><label data-t="window_label"></label><input type="number" id="window-size" value="1.5" step="0.1" min="0.5" oninput="recalc()"></div>
+    </div>
+  </div>
+
+  <div class="section-title">🏠 <span data-t="sec_rooms"></span></div>
   <div id="rooms-container"></div>
-  <button class="btn-add" onclick="addRoom()">+ Добавить комнату</button>
+  <button class="btn-add" onclick="addRoom()">+ <span data-t="btn_add_room"></span></button>
 
   <div class="divider"></div>
 
-  <div class="section-title">🖌️ Слои и цены</div>
+  <div class="section-title">🖌️ <span data-t="sec_layers"></span></div>
   <div class="card">
-    <label>Количество слоёв</label>
+    <label data-t="layers_count"></label>
     <div class="layers-toggle">
-      <button class="layer-btn active" onclick="setLayers(1)">1 слой</button>
-      <button class="layer-btn" onclick="setLayers(2)">2 слоя</button>
-      <button class="layer-btn" onclick="setLayers(3)">3 слоя</button>
+      <button class="layer-btn active" onclick="setLayers(1)" data-t="layer_1"></button>
+      <button class="layer-btn" onclick="setLayers(2)" data-t="layer_2"></button>
+      <button class="layer-btn" onclick="setLayers(3)" data-t="layer_3"></button>
     </div>
     <table class="price-table">
       <thead>
         <tr>
-          <th style="min-width:90px">Слой</th>
-          <th>Стены (сом/м²)</th>
-          <th>Потолок (сом/м²)</th>
+          <th style="min-width:90px" data-t="th_layer"></th>
+          <th data-t="th_walls"></th>
+          <th data-t="th_ceil"></th>
         </tr>
       </thead>
       <tbody>
         <tr id="price-row-1">
-          <td><span class="layer-badge"><span class="layer-num">1</span>Первый</span></td>
+          <td><span class="layer-badge"><span class="layer-num">1</span><span data-t="l_first"></span></span></td>
           <td><input type="number" id="pw-1" value="80" step="5" min="0" oninput="recalc()"></td>
           <td><input type="number" id="pc-1" value="100" step="5" min="0" oninput="recalc()"></td>
         </tr>
         <tr id="price-row-2" class="price-row-hidden">
-          <td><span class="layer-badge"><span class="layer-num">2</span>Второй</span></td>
+          <td><span class="layer-badge"><span class="layer-num">2</span><span data-t="l_second"></span></span></td>
           <td><input type="number" id="pw-2" value="100" step="5" min="0" oninput="recalc()"></td>
           <td><input type="number" id="pc-2" value="120" step="5" min="0" oninput="recalc()"></td>
         </tr>
         <tr id="price-row-3" class="price-row-hidden">
-          <td><span class="layer-badge"><span class="layer-num">3</span>Третий</span></td>
+          <td><span class="layer-badge"><span class="layer-num">3</span><span data-t="l_third"></span></span></td>
           <td><input type="number" id="pw-3" value="130" step="5" min="0" oninput="recalc()"></td>
           <td><input type="number" id="pc-3" value="150" step="5" min="0" oninput="recalc()"></td>
         </tr>
@@ -121,124 +131,228 @@ input[type=number]:focus,input[type=text]:focus{border-color:#999;background:#ff
     </table>
   </div>
 
-  <div class="section-title">📊 Итог</div>
+  <div class="section-title">📊 <span data-t="sec_result"></span></div>
   <div class="metrics-grid">
-    <div class="metric"><div class="metric-label">Площадь стен</div><div class="metric-value" id="m-walls">—</div></div>
-    <div class="metric"><div class="metric-label">Площадь потолков</div><div class="metric-value" id="m-ceils">—</div></div>
-    <div class="metric"><div class="metric-label">Проёмы вычтено</div><div class="metric-value" id="m-openings">—</div></div>
-    <div class="metric"><div class="metric-label">Слоёв</div><div class="metric-value" id="m-layers">1</div></div>
+    <div class="metric"><div class="metric-label" data-t="m_walls"></div><div class="metric-value" id="m-walls">—</div></div>
+    <div class="metric"><div class="metric-label" data-t="m_ceils"></div><div class="metric-value" id="m-ceils">—</div></div>
+    <div class="metric"><div class="metric-label" data-t="m_openings"></div><div class="metric-value" id="m-openings">—</div></div>
+    <div class="metric"><div class="metric-label" data-t="m_layers"></div><div class="metric-value" id="m-layers">1</div></div>
   </div>
   <div class="result-card" id="result-detail">
-    <div class="empty-state">Добавьте комнаты, чтобы увидеть расчёт</div>
+    <div class="empty-state" data-t="empty"></div>
   </div>
 
   <div style="height:32px"></div>
 </div>
 
 <script>
-let rooms=[],nextId=1,layers=1;
+const T = {
+  ky: {
+    title: 'Боёо калькулятору',
+    subtitle: 'Дубал жана төбөнүн аянтын эсептөө',
+    sec_params: 'Үйдүн параметрлери',
+    height_label: 'Төбөнүн бийиктиги (м)',
+    door_label: 'Эшиктин өлчөмү (м²)',
+    window_label: 'Терезенин өлчөмү (м²)',
+    sec_rooms: 'Бөлмөлөр',
+    btn_add_room: 'Бөлмө кошуу',
+    sec_layers: 'Катмарлар жана баалар',
+    layers_count: 'Катмарлардын саны',
+    layer_1: '1 катмар',
+    layer_2: '2 катмар',
+    layer_3: '3 катмар',
+    th_layer: 'Катмар',
+    th_walls: 'Дубал (сом/м²)',
+    th_ceil: 'Төбө (сом/м²)',
+    l_first: 'Биринчи',
+    l_second: 'Экинчи',
+    l_third: 'Үчүнчү',
+    sec_result: 'Жыйынтык',
+    m_walls: 'Дубалдын аянты',
+    m_ceils: 'Төбөнүн аянты',
+    m_openings: 'Терезе/эшик чегерилди',
+    m_layers: 'Катмар',
+    empty: 'Бөлмөлөрдү кошуңуз',
+    room_default: 'Бөлмө',
+    lbl_length: 'Узундугу (м)',
+    lbl_width: 'Туурасы (м)',
+    lbl_height: 'Бийиктиги (м)',
+    lbl_height_ph: 'Демейки',
+    lbl_doors: 'Эшиктердин саны',
+    lbl_windows: 'Терезелердин саны',
+    lbl_ceil: 'Төбөнү боёо',
+    walls_txt: 'дубал',
+    ceil_txt: 'төбө',
+    openings_txt: 'терезе/эшик',
+    price_none: 'баа көрсөтүлгөн жок',
+    total_txt: 'Жыйынтык',
+  },
+  ru: {
+    title: 'Калькулятор покраски',
+    subtitle: 'Расчёт площади стен и потолков',
+    sec_params: 'Параметры дома',
+    height_label: 'Высота потолков (м)',
+    door_label: 'Размер двери (м²)',
+    window_label: 'Размер окна (м²)',
+    sec_rooms: 'Комнаты',
+    btn_add_room: 'Добавить комнату',
+    sec_layers: 'Слои и цены',
+    layers_count: 'Количество слоёв',
+    layer_1: '1 слой',
+    layer_2: '2 слоя',
+    layer_3: '3 слоя',
+    th_layer: 'Слой',
+    th_walls: 'Стены (сом/м²)',
+    th_ceil: 'Потолок (сом/м²)',
+    l_first: 'Первый',
+    l_second: 'Второй',
+    l_third: 'Третий',
+    sec_result: 'Итог',
+    m_walls: 'Площадь стен',
+    m_ceils: 'Площадь потолков',
+    m_openings: 'Проёмы вычтено',
+    m_layers: 'Слоёв',
+    empty: 'Добавьте комнаты, чтобы увидеть расчёт',
+    room_default: 'Комната',
+    lbl_length: 'Длина (м)',
+    lbl_width: 'Ширина (м)',
+    lbl_height: 'Высота (м)',
+    lbl_height_ph: 'По умолч.',
+    lbl_doors: 'Кол-во дверей',
+    lbl_windows: 'Кол-во окон',
+    lbl_ceil: 'Красить потолок',
+    walls_txt: 'стены',
+    ceil_txt: 'потолок',
+    openings_txt: 'проёмы',
+    price_none: 'цена не указана',
+    total_txt: 'Итого',
+  }
+};
+
+let lang = 'ky';
+let rooms = [], nextId = 1, layers = 1;
+
+function t(key){ return T[lang][key] || key; }
+
+function setLang(l){
+  lang = l;
+  document.documentElement.lang = l;
+  document.querySelectorAll('.lang-btn').forEach((b,i)=>b.classList.toggle('active',i===(l==='ky'?0:1)));
+  document.title = t('title');
+  document.querySelectorAll('[data-t]').forEach(el=>{
+    const key = el.getAttribute('data-t');
+    if(el.tagName==='INPUT') el.placeholder = t(key);
+    else el.textContent = t(key);
+  });
+  renderRooms();
+  recalc();
+}
 
 function setLayers(n){
-  layers=n;
+  layers = n;
   document.querySelectorAll('.layer-btn').forEach((b,i)=>b.classList.toggle('active',i===n-1));
-  document.getElementById('m-layers').textContent=n;
-  for(let i=1;i<=3;i++) document.getElementById('price-row-'+i).className=i<=n?'':'price-row-hidden';
+  document.getElementById('m-layers').textContent = n;
+  for(let i=1;i<=3;i++) document.getElementById('price-row-'+i).className = i<=n ? '' : 'price-row-hidden';
   recalc();
 }
 
 function addRoom(name,l,w,h,d,wi,ceil){
-  const id=nextId++;
-  rooms.push({id,name:name||'Комната '+id,l:l||4,w:w||3,h:h||'',doors:d||1,windows:wi||1,ceil:ceil!==false});
-  renderRooms();recalc();
+  const id = nextId++;
+  rooms.push({id, name:name||(t('room_default')+' '+id), l:l||4, w:w||3, h:h||'', doors:d||1, windows:wi||1, ceil:ceil!==false});
+  renderRooms(); recalc();
 }
 
-function removeRoom(id){rooms=rooms.filter(r=>r.id!==id);renderRooms();recalc();}
-function gv(id){return parseFloat(document.getElementById(id)?.value)||0;}
-function rf(r,k){return parseFloat(document.getElementById('r'+r.id+'-'+k)?.value)||0;}
+function removeRoom(id){ rooms=rooms.filter(r=>r.id!==id); renderRooms(); recalc(); }
+function gv(id){ return parseFloat(document.getElementById(id)?.value)||0; }
+function rf(r,k){ return parseFloat(document.getElementById('r'+r.id+'-'+k)?.value)||0; }
 
 function renderRooms(){
-  document.getElementById('rooms-container').innerHTML=rooms.map(r=>`
+  document.getElementById('rooms-container').innerHTML = rooms.map(r=>`
     <div class="card">
       <div class="room-header">
         <input class="room-name-input" type="text" id="r${r.id}-name" value="${r.name}" oninput="recalc()">
-        <button class="btn-icon" onclick="removeRoom(${r.id})" aria-label="Удалить">✕</button>
+        <button class="btn-icon" onclick="removeRoom(${r.id})" aria-label="x">✕</button>
       </div>
       <div class="row row-3">
-        <div class="field"><label>Длина (м)</label><input type="number" id="r${r.id}-l" value="${r.l}" step="0.1" min="0.1" oninput="recalc()"></div>
-        <div class="field"><label>Ширина (м)</label><input type="number" id="r${r.id}-w" value="${r.w}" step="0.1" min="0.1" oninput="recalc()"></div>
-        <div class="field"><label>Высота (м)</label><input type="number" id="r${r.id}-h" value="${r.h}" step="0.1" min="0" placeholder="По умолч." oninput="recalc()"></div>
+        <div class="field"><label>${t('lbl_length')}</label><input type="number" id="r${r.id}-l" value="${r.l}" step="0.1" min="0.1" oninput="recalc()"></div>
+        <div class="field"><label>${t('lbl_width')}</label><input type="number" id="r${r.id}-w" value="${r.w}" step="0.1" min="0.1" oninput="recalc()"></div>
+        <div class="field"><label>${t('lbl_height')}</label><input type="number" id="r${r.id}-h" value="${r.h}" step="0.1" min="0" placeholder="${t('lbl_height_ph')}" oninput="recalc()"></div>
       </div>
       <div class="row row-2 row-last">
-        <div class="field"><label>Кол-во дверей</label><input type="number" id="r${r.id}-doors" value="${r.doors}" step="1" min="0" oninput="recalc()"></div>
-        <div class="field"><label>Кол-во окон</label><input type="number" id="r${r.id}-windows" value="${r.windows}" step="1" min="0" oninput="recalc()"></div>
+        <div class="field"><label>${t('lbl_doors')}</label><input type="number" id="r${r.id}-doors" value="${r.doors}" step="1" min="0" oninput="recalc()"></div>
+        <div class="field"><label>${t('lbl_windows')}</label><input type="number" id="r${r.id}-windows" value="${r.windows}" step="1" min="0" oninput="recalc()"></div>
       </div>
       <div class="checkbox-row" style="margin-top:10px">
         <input type="checkbox" id="r${r.id}-ceil" ${r.ceil?'checked':''} onchange="recalc()">
-        <label for="r${r.id}-ceil">Красить потолок</label>
+        <label for="r${r.id}-ceil">${t('lbl_ceil')}</label>
       </div>
     </div>
   `).join('');
 }
 
-function fmt(n){return Math.round(n).toLocaleString('ru')+' с';}
+function fmt(n){ return Math.round(n).toLocaleString('ru')+' с'; }
 
 function recalc(){
-  const defH=gv('house-height'),doorSz=gv('door-size'),winSz=gv('window-size');
-  let tw=0,tc=0,to=0,rr=[];
+  const defH=gv('house-height'), doorSz=gv('door-size'), winSz=gv('window-size');
+  let tw=0, tc=0, to=0, rr=[];
 
   for(const r of rooms){
-    const l=rf(r,'l'),w=rf(r,'w');
+    const l=rf(r,'l'), w=rf(r,'w');
     const h=parseFloat(document.getElementById('r'+r.id+'-h')?.value)||defH;
-    const doors=rf(r,'doors'),windows=rf(r,'windows');
+    const doors=rf(r,'doors'), windows=rf(r,'windows');
     const ceil=document.getElementById('r'+r.id+'-ceil')?.checked;
     const name=document.getElementById('r'+r.id+'-name')?.value||r.name;
     const openings=doors*doorSz+windows*winSz;
     const walls=Math.max(0,2*(l+w)*h-openings);
     const ceilArea=ceil?l*w:0;
-    tw+=walls;tc+=ceilArea;to+=openings;
+    tw+=walls; tc+=ceilArea; to+=openings;
     rr.push({name,walls,ceilArea,openings});
   }
 
-  document.getElementById('m-walls').textContent=tw.toFixed(1)+' м²';
-  document.getElementById('m-ceils').textContent=tc.toFixed(1)+' м²';
-  document.getElementById('m-openings').textContent=to.toFixed(1)+' м²';
+  document.getElementById('m-walls').textContent = tw.toFixed(1)+' м²';
+  document.getElementById('m-ceils').textContent = tc.toFixed(1)+' м²';
+  document.getElementById('m-openings').textContent = to.toFixed(1)+' м²';
 
-  const el=document.getElementById('result-detail');
-  if(!rooms.length){el.innerHTML='<div class="empty-state">Добавьте комнаты, чтобы увидеть расчёт</div>';return;}
+  const el = document.getElementById('result-detail');
+  if(!rooms.length){
+    el.innerHTML=`<div class="empty-state">${t('empty')}</div>`;
+    return;
+  }
 
-  let html=rr.map(r=>`
+  let html = rr.map(r=>`
     <div class="room-area-row">
       <span style="font-weight:500">${r.name}</span>
       <div class="room-row-right">
         <span style="font-weight:600">${(r.walls+r.ceilArea).toFixed(1)} м²</span>
-        <span class="muted">стены ${r.walls.toFixed(1)}${r.ceilArea>0?' + потолок '+r.ceilArea.toFixed(1):''} м²</span>
-        ${r.openings>0?'<span class="tag">−'+r.openings.toFixed(1)+' м² проёмы</span>':''}
+        <span class="muted">${t('walls_txt')} ${r.walls.toFixed(1)}${r.ceilArea>0?' + '+t('ceil_txt')+' '+r.ceilArea.toFixed(1):''} м²</span>
+        ${r.openings>0?`<span class="tag">−${r.openings.toFixed(1)} м² ${t('openings_txt')}</span>`:''}
       </div>
     </div>
   `).join('');
 
-  html+='<div style="height:8px"></div>';
-  let totalCost=0,hasPrice=false;
+  html += '<div style="height:8px"></div>';
+  let totalCost=0, hasPrice=false;
   for(let i=1;i<=layers;i++){
-    const pw=gv('pw-'+i),pc=gv('pc-'+i);
+    const pw=gv('pw-'+i), pc=gv('pc-'+i);
     if(pw>0||pc>0) hasPrice=true;
     const layerCost=tw*pw+tc*pc;
     totalCost+=layerCost;
     const parts=[];
-    if(pw>0) parts.push(`стены × ${pw} с`);
-    if(pc>0&&tc>0) parts.push(`потолок × ${pc} с`);
+    if(pw>0) parts.push(`${t('walls_txt')} × ${pw} с`);
+    if(pc>0&&tc>0) parts.push(`${t('ceil_txt')} × ${pc} с`);
     html+=`<div class="total-line">
-      <div class="total-line-left"><span class="layer-circle">${i}</span><span class="muted">${parts.join(', ')||'цена не указана'}</span></div>
+      <div class="total-line-left"><span class="layer-circle">${i}</span><span class="muted">${parts.join(', ')||t('price_none')}</span></div>
       <span>${layerCost>0?fmt(layerCost):'—'}</span>
     </div>`;
   }
-  if(hasPrice) html+=`<div class="total-line big"><span>Итого</span><span>${fmt(totalCost)}</span></div>`;
+  if(hasPrice) html+=`<div class="total-line big"><span>${t('total_txt')}</span><span>${fmt(totalCost)}</span></div>`;
   el.innerHTML=html;
 }
 
-addRoom('Гостиная',5,4,'',1,2,true);
-addRoom('Спальня',4,3.5,'',1,1,true);
-addRoom('Кухня',3,3,'',1,1,false);
+setLang('ky');
+addRoom(t('room_default')+' 1',5,4,'',1,2,true);
+addRoom(t('room_default')+' 2',4,3.5,'',1,1,true);
+addRoom(t('room_default')+' 3',3,3,'',1,1,false);
 </script>
 </body>
 </html>
